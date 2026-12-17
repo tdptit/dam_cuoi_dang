@@ -7,10 +7,10 @@
 
   const CONFIG = {
     couple: {
-      nameA: "Emily",
-      nameB: "James",
-      monogram: "EJ",
-      weddingDate: "2027-06-19T16:00:00",
+      nameA: "Phùng Bắc",
+      nameB: "Thu Hà",
+      monogram: "BH",
+      weddingDate: "2026-11-27T15:00:00+07:00",
     },
     cartiglioInk: "#a06b74",
   };
@@ -149,18 +149,27 @@
 
     const checkVisible = () => {
       const vh = window.innerHeight || docEl.clientHeight;
+      let remaining = 0;
       items.forEach((el) => {
         if (!el.classList.contains("is-in")) {
           const r = el.getBoundingClientRect();
-          if (r.top < 0.9 * vh && r.bottom > 0) {
+          if (r.top < 0.96 * vh && r.bottom > 0) {
             el.classList.add("is-in");
+            if (revealObserver) revealObserver.unobserve(el);
+          } else {
+            remaining++;
           }
         }
       });
+      if (remaining === 0) {
+        window.removeEventListener("scroll", checkVisible);
+      }
     };
 
-    checkVisible();
-    window.requestAnimationFrame(checkVisible);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(checkVisible);
+    });
+    window.addEventListener("scroll", checkVisible, { passive: true });
 
     revealObserver = new IntersectionObserver(
       (entries) => {
@@ -171,7 +180,7 @@
           }
         });
       },
-      { rootMargin: "0px 0px -10% 0px", threshold: 0.01 }
+      { rootMargin: "0px 0px -4% 0px", threshold: 0 }
     );
 
     items.forEach((el) => {
@@ -485,7 +494,6 @@
     const cartiglioEl = document.getElementById("busta-cartiglio");
     const monogramCanvas = document.getElementById("cartiglio-monogram");
     const audioEl = document.getElementById("bg-audio");
-    const musicToggleBtn = document.getElementById("music-toggle");
 
     if (!introEl || !canvasEl || !videoEl) {
       unlockReveals();
@@ -522,9 +530,13 @@
       ).observe(monogramCanvas);
     }
 
-    // Convert embedded base64 MP4 into an instant in-memory Blob URL (works offline + over file://!)
+    // Only use base64 Blob URL over file://; over http(s) use native MP4 so iOS Safari Range requests work
     let videoBlobUrl = null;
-    if (typeof window.__AVORIO_ROSA_MP4_B64 === "string" && window.__AVORIO_ROSA_MP4_B64.length > 100) {
+    if (
+      window.location.protocol === "file:" &&
+      typeof window.__AVORIO_ROSA_MP4_B64 === "string" &&
+      window.__AVORIO_ROSA_MP4_B64.length > 100
+    ) {
       try {
         const binary = atob(window.__AVORIO_ROSA_MP4_B64);
         const bytes = new Uint8Array(binary.length);
@@ -566,28 +578,10 @@
     docEl.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
 
-    // Sync audio toggle UI
-    function syncAudioUI(playing) {
-      if (!musicToggleBtn) return;
-      musicToggleBtn.classList.toggle("is-playing", playing);
-      musicToggleBtn.setAttribute("aria-pressed", String(playing));
-      musicToggleBtn.setAttribute("aria-label", playing ? "Tạm dừng nhạc" : "Phát nhạc");
-    }
-
-    if (audioEl) {
-      audioEl.addEventListener("play", () => syncAudioUI(true));
-      audioEl.addEventListener("pause", () => syncAudioUI(false));
-    }
-
-    if (musicToggleBtn && audioEl) {
-      musicToggleBtn.addEventListener("click", () => {
-        if (audioEl.paused) {
-          audioEl.play().catch(() => syncAudioUI(false));
-        } else {
-          audioEl.pause();
-        }
-      });
-    }
+    // Opening state flags (declared before renderLoop to avoid TDZ)
+    let isStarted = false;
+    let isClosing = false;
+    let isFinished = false;
 
     // Setup WebGL side-by-side alpha renderer
     let gl = null;
@@ -859,9 +853,6 @@
     }
 
     // Opening state machine
-    let isStarted = false;
-    let isClosing = false;
-    let isFinished = false;
 
     function finishCover() {
       if (isFinished) return;
@@ -871,16 +862,15 @@
         URL.revokeObjectURL(videoBlobUrl);
         videoBlobUrl = null;
       }
-      docEl.style.overflow = savedOverflow.html;
-      document.body.style.overflow = savedOverflow.body;
-      docEl.style.scrollbarGutter = savedOverflow.gutter;
+      docEl.style.overflow = "";
+      docEl.style.overflowY = "";
+      document.body.style.overflow = "";
+      document.body.style.overflowY = "";
+      docEl.style.scrollbarGutter = savedOverflow.gutter || "";
       history.scrollRestoration = prevScrollRestoration;
 
       introEl.hidden = true;
       introEl.style.display = "none";
-      if (musicToggleBtn) {
-        musicToggleBtn.hidden = false;
-      }
       unlockReveals();
       window.dispatchEvent(new Event("invito:cover-open"));
     }
@@ -888,6 +878,7 @@
     function beginClosing() {
       if (isClosing || isFinished) return;
       isClosing = true;
+      introEl.style.pointerEvents = "none";
       introEl.classList.add("is-closing");
       // Safety fallback in case transitionend doesn't fire (e.g. tab hidden)
       window.setTimeout(finishCover, 1100);
@@ -921,6 +912,21 @@
       if (isStarted) return;
       isStarted = true;
       introEl.classList.add("is-started");
+
+      // If iOS Low Power Mode or local server blocks video start, fall back smoothly after 900ms
+      window.setTimeout(() => {
+        if (!isClosing && !isFinished && (videoEl.paused || (videoEl.currentTime || 0) < 0.02)) {
+          beginClosing();
+        }
+      }, 900);
+
+      // Safety fallback: ensure cover finishes if video stalls mid-way after 5s
+      window.setTimeout(() => {
+        if (!isClosing && !isFinished) {
+          unlockReveals();
+          beginClosing();
+        }
+      }, 5000);
 
       if (audioEl) {
         audioEl.play().catch(() => {});
@@ -1011,40 +1017,515 @@
       });
     }
 
-    // Gift IBAN reveal & copy
+    // Gift IBAN / Bank reveal & copy
     const ibanToggle = document.getElementById("iban-toggle-btn");
     const ibanPanel = document.getElementById("gift-iban-panel");
-    const ibanCopy = document.getElementById("iban-copy-btn");
-    const ibanValue = document.getElementById("iban-value");
+    const ibanCopyBtns = document.querySelectorAll(".iban__copy");
 
     if (ibanToggle && ibanPanel) {
       ibanToggle.addEventListener("click", () => {
         const open = ibanPanel.classList.toggle("is-open");
         ibanToggle.setAttribute("aria-expanded", String(open));
-        ibanToggle.textContent = open ? "Ẩn số tài khoản (IBAN)" : "Hiện số tài khoản (IBAN)";
+        ibanToggle.textContent = open ? "Ẩn thông tin mừng cưới" : "Hiện thông tin mừng cưới";
       });
     }
 
-    if (ibanCopy && ibanValue) {
-      ibanCopy.addEventListener("click", () => {
-        const val = ibanValue.textContent.trim();
+    ibanCopyBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-account") || "";
         const done = () => {
-          ibanCopy.classList.add("is-copied");
-          ibanCopy.textContent = "Đã sao chép!";
+          btn.classList.add("is-copied");
+          btn.textContent = "Đã sao chép!";
           window.setTimeout(() => {
-            ibanCopy.classList.remove("is-copied");
-            ibanCopy.textContent = "Sao chép";
+            btn.classList.remove("is-copied");
+            btn.textContent = "Sao chép";
           }, 1600);
         };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+        if (navigator.clipboard && navigator.clipboard.writeText && val) {
           navigator.clipboard.writeText(val).then(done, done);
         } else {
           done();
         }
       });
+    });
+
+    // ----------------------------------------------------------------------
+    // 6.1. WISHES, FLOATING STREAM & RSVP (with Google Sheets + localStorage)
+    // ----------------------------------------------------------------------
+    const RSVP_GOOGLE_SHEET_URL =
+      window.RSVP_GOOGLE_SHEET_URL ||
+      "https://script.google.com/macros/s/AKfycbwunwSQ03mvhVPXTgdp9nEe_iIF2JABwci7wLGu-FIcqvij9y7FPZz6CeSU3r7ZXk6MUg/exec";
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    // RSVP attendance choice buttons & submission
+    const defaultBlessings = [
+      { name: "Linh", text: "Chúc hai bạn trăm năm hạnh phúc! ✨" },
+      { name: "Hà", text: "Mãi yêu nhau, mãi ngọt ngào! 💖" },
+      { name: "Huy", text: "Tổ ấm ấm áp, cuộc sống luôn vui vẻ! 🥰" },
+      { name: "Chanh", text: "Đám cưới đẹp quá, chúc hai bạn thật hạnh phúc! 💐" },
+      { name: "Chinh", text: "Nụ cười của hai bạn đẹp lắm! 🌷" },
+      { name: "Tuấn", text: "Chúc cô dâu chú rể luôn đồng hành! 💞" },
+      { name: "Lan", text: "Sớm sinh quý tử nha! 👶" },
+      { name: "Mai", text: "Trăm năm tình viên mãn, đầu bạc răng long! 💍" },
+      { name: "Phương", text: "Chúc mừng hạnh phúc Bắc & Hà nha! 🎉" },
+      { name: "Hoàng", text: "Chúc hai bạn luôn đong đầy yêu thương! 🥂" },
+    ];
+
+    let storedBlessings = [];
+    try {
+      const raw = localStorage.getItem("wedding_blessings");
+      if (raw) storedBlessings = JSON.parse(raw);
+    } catch (_) {}
+
+    const allBlessings = [...storedBlessings, ...defaultBlessings];
+    let blessingQueue = [...allBlessings].reverse();
+
+    // Floating Auto-Scrolling Wishes Stream
+    const streamRoot = document.getElementById("blessing-stream");
+    const blessingContainer = document.getElementById("blessing-msg-list");
+    let track = null;
+    if (blessingContainer) {
+      track = document.createElement("div");
+      track.id = "blessing-stream-track";
+      blessingContainer.appendChild(track);
+    }
+
+    const BLESSING_SPEED = 32;
+    const MESSAGE_GAP = 10;
+    let visibleBlessings = [];
+    let lastFrameTime = 0;
+    let animationFrameId = null;
+    let isTabHidden = false;
+
+    function createBlessingElement(name, text, isUser = false) {
+      const div = document.createElement("div");
+      div.className = "blessing-msg" + (isUser ? " is-user" : "");
+      div.innerHTML = `<strong>${escapeHtml(name)}:</strong><span class="blessing-text">${escapeHtml(text)}</span>`;
+      return div;
+    }
+
+    function appendBlessingAt(item, targetY) {
+      if (!track || !blessingContainer) return;
+      const element = createBlessingElement(item.name, item.text, item.isUser);
+      track.appendChild(element);
+      const measured = element.offsetHeight;
+      const height = measured && measured > 20 ? measured : 34;
+      element.style.position = "absolute";
+      element.style.left = "0";
+      element.style.top = "0";
+      element.style.transform = `translate3d(0, ${targetY}px, 0)`;
+      visibleBlessings.push({
+        element,
+        y: targetY,
+        height,
+        needsMeasure: !measured || measured <= 20,
+      });
+    }
+
+    function spawnNextBlessing(targetY) {
+      if (!blessingQueue.length) {
+        blessingQueue = [...allBlessings].reverse();
+      }
+      const nextItem = blessingQueue.shift();
+      if (nextItem) {
+        appendBlessingAt(nextItem, targetY);
+      }
+    }
+
+    function maintainBlessingStream() {
+      if (!blessingContainer) return;
+      const containerHeight = blessingContainer.clientHeight || 255;
+      let safety = 0;
+      while (safety < 4) {
+        safety++;
+        if (visibleBlessings.length === 0) {
+          spawnNextBlessing(containerHeight - 36);
+        } else {
+          const lowest = visibleBlessings[visibleBlessings.length - 1];
+          const lowestBottom = lowest.y + (lowest.height || 34);
+          if (lowestBottom + MESSAGE_GAP <= containerHeight) {
+            spawnNextBlessing(lowestBottom + MESSAGE_GAP);
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    function animateBlessings(timestamp) {
+      if (!track || !blessingContainer) return;
+      if (!lastFrameTime || isTabHidden) {
+        lastFrameTime = timestamp;
+        animationFrameId = requestAnimationFrame(animateBlessings);
+        return;
+      }
+      const deltaTime = Math.min((timestamp - lastFrameTime) / 1000, 0.035);
+      lastFrameTime = timestamp;
+
+      visibleBlessings.forEach((item) => {
+        if (item.needsMeasure && item.element.offsetHeight > 20) {
+          item.height = item.element.offsetHeight;
+          item.needsMeasure = false;
+        }
+        item.y -= BLESSING_SPEED * deltaTime;
+        item.element.style.transform = `translate3d(0, ${item.y}px, 0)`;
+        const fadeDistance = 28;
+        if (item.y < fadeDistance) {
+          item.element.style.opacity = String(Math.max(0, item.y / fadeDistance));
+        }
+      });
+
+      visibleBlessings = visibleBlessings.filter((item) => {
+        const h = item.height || 34;
+        if (item.y < -h - 10) {
+          item.element.remove();
+          return false;
+        }
+        return true;
+      });
+
+      maintainBlessingStream();
+      animationFrameId = requestAnimationFrame(animateBlessings);
+    }
+
+    function startBlessingStream() {
+      if (!streamRoot || !track || !blessingContainer || !allBlessings.length) return;
+      streamRoot.hidden = false;
+      track.replaceChildren();
+      visibleBlessings = [];
+      blessingQueue = [...allBlessings].reverse();
+      lastFrameTime = 0;
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+      maintainBlessingStream();
+      animationFrameId = requestAnimationFrame(animateBlessings);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      isTabHidden = document.hidden;
+      lastFrameTime = 0;
+    });
+
+    window.addEventListener("invito:cover-open", startBlessingStream);
+
+    // ----------------------------------------------------------------------
+    // 6.2. AUTO-SCROLL PAGE EFFECT (tự động trôi nội dung sau khi mở thiệp)
+    // ----------------------------------------------------------------------
+    let autoScrollFrameId = 0;
+    let autoScrollLastTime = 0;
+    let autoScrollPaused = false;
+    let resumeOnNextClick = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let virtualScrollY = 0;
+    const AUTO_SCROLL_SPEED = 70; // px/s
+    const INTERACTIVE_SELECTOR =
+      "a, button, input, select, textarea, label, form, .rsvp__card, .wedding-modal-overlay, .blessing-stream, .nav, .bottomnav, .music-toggle, .faq, [role='button']";
+
+    function getScrollTop() {
+      return window.scrollY ?? (document.scrollingElement ? document.scrollingElement.scrollTop : docEl.scrollTop) ?? 0;
+    }
+
+    function isAtPageBottom() {
+      const scroller = document.scrollingElement || docEl;
+      const maxScroll = Math.max(
+        0,
+        (scroller.scrollHeight || document.body.scrollHeight) - (window.innerHeight || docEl.clientHeight)
+      );
+      return getScrollTop() >= maxScroll - 2;
+    }
+
+    function stopInvitationAutoScroll(paused = true) {
+      if (!autoScrollFrameId) {
+        if (!paused) autoScrollPaused = false;
+        return;
+      }
+      cancelAnimationFrame(autoScrollFrameId);
+      autoScrollFrameId = 0;
+      autoScrollLastTime = 0;
+      autoScrollPaused = paused;
+      docEl.setAttribute("data-auto-scrolling", "false");
+    }
+
+    function startInvitationAutoScroll() {
+      if (autoScrollFrameId) return;
+      if (
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      if (isAtPageBottom()) {
+        autoScrollPaused = false;
+        return;
+      }
+
+      autoScrollPaused = false;
+      resumeOnNextClick = false;
+      virtualScrollY = getScrollTop();
+      docEl.setAttribute("data-auto-scrolling", "true");
+
+      function scrollFrame(timestamp) {
+        if (!autoScrollLastTime) autoScrollLastTime = timestamp;
+        const elapsed = Math.min(timestamp - autoScrollLastTime, 100);
+        autoScrollLastTime = timestamp;
+
+        virtualScrollY += (AUTO_SCROLL_SPEED * elapsed) / 1000;
+        try {
+          window.scrollTo({ top: virtualScrollY, behavior: "instant" });
+        } catch (_) {
+          window.scrollTo(0, virtualScrollY);
+        }
+
+        if (isAtPageBottom()) {
+          stopInvitationAutoScroll(false);
+          return;
+        }
+        autoScrollFrameId = requestAnimationFrame(scrollFrame);
+      }
+
+      autoScrollFrameId = requestAnimationFrame(scrollFrame);
+    }
+
+    window.addEventListener(
+      "wheel",
+      () => {
+        stopInvitationAutoScroll(true);
+        resumeOnNextClick = false;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) {
+          stopInvitationAutoScroll(true);
+          resumeOnNextClick = false;
+          return;
+        }
+        if (autoScrollFrameId) {
+          stopInvitationAutoScroll(true);
+          resumeOnNextClick = false;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("pointerdown", (event) => {
+      if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) {
+        stopInvitationAutoScroll(true);
+        resumeOnNextClick = false;
+        return;
+      }
+      if (autoScrollFrameId) {
+        stopInvitationAutoScroll(true);
+        resumeOnNextClick = false;
+      } else if (autoScrollPaused) {
+        resumeOnNextClick = true;
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+      }
+    });
+
+    document.addEventListener("pointermove", (event) => {
+      if (
+        resumeOnNextClick &&
+        Math.abs(event.clientX - pointerStartX) + Math.abs(event.clientY - pointerStartY) > 8
+      ) {
+        resumeOnNextClick = false;
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) {
+        stopInvitationAutoScroll(true);
+        resumeOnNextClick = false;
+        return;
+      }
+      if (!autoScrollPaused || !resumeOnNextClick) return;
+      startInvitationAutoScroll();
+      resumeOnNextClick = false;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Enter"].includes(
+          event.key
+        )
+      ) {
+        stopInvitationAutoScroll(true);
+        resumeOnNextClick = false;
+      }
+    });
+
+    window.addEventListener("invito:cover-open", () => {
+      window.setTimeout(startInvitationAutoScroll, 900);
+    });
+
+    // Guestbook (Sổ lưu bút) & Modals
+    const rsvpWishesListEl = document.getElementById("rsvp-wishes-list");
+    const allWishesCountBadge = document.getElementById("all-wishes-count-badge");
+    const modalAllWishesListEl = document.getElementById("modal-all-blessings-list");
+    const openAllWishesBtn = document.getElementById("open-all-wishes-btn");
+    const rsvpSendWishBtn = document.getElementById("rsvp-send-wish-btn");
+    const modalAddWishBtn = document.getElementById("modal-add-wish-btn");
+
+    const avatarGradients = [
+      "linear-gradient(135deg, #4a4e37, #2e3122)",
+      "linear-gradient(135deg, #8b5e3c, #5c3d24)",
+      "linear-gradient(135deg, #a06b74, #70454d)",
+      "linear-gradient(135deg, #575c41, #3c4030)",
+    ];
+
+    function getAvatarInitial(name) {
+      if (!name) return "♥";
+      const parts = name.trim().split(/\s+/);
+      return (parts[parts.length - 1].charAt(0) || "♥").toUpperCase();
+    }
+
+    function getAvatarGradient(name) {
+      let hash = 0;
+      for (let i = 0; i < (name || "").length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return avatarGradients[Math.abs(hash) % avatarGradients.length];
+    }
+
+    function updateWishesUI() {
+      if (allWishesCountBadge) {
+        allWishesCountBadge.textContent = `(${allBlessings.length})`;
+      }
+      if (rsvpWishesListEl) {
+        const top3 = allBlessings.slice(0, 3);
+        rsvpWishesListEl.innerHTML = top3
+          .map((item) => {
+            const initial = getAvatarInitial(item.name);
+            const bg = getAvatarGradient(item.name);
+            const badge = item.isUser ? '<span class="wish-badge-user">Mới</span>' : "";
+            return `
+              <div class="rsvp-wish-card">
+                <div class="wish-avatar" style="background: ${bg};">${escapeHtml(initial)}</div>
+                <div class="wish-body">
+                  <div class="wish-header">
+                    <span class="wish-name">${escapeHtml(item.name)}</span>
+                    ${badge}
+                  </div>
+                  <div class="wish-text">${escapeHtml(item.text)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+      if (modalAllWishesListEl) {
+        modalAllWishesListEl.innerHTML = allBlessings
+          .map((item) => {
+            const initial = getAvatarInitial(item.name);
+            const bg = getAvatarGradient(item.name);
+            const badge = item.isUser ? '<span class="wish-badge-user">Khách mới gửi ✨</span>' : "";
+            return `
+              <div class="modal-wish-card">
+                <div class="wish-avatar" style="background: ${bg};">${escapeHtml(initial)}</div>
+                <div class="wish-body">
+                  <div class="wish-header">
+                    <span class="modal-wish-name">${escapeHtml(item.name)}</span>
+                    ${badge}
+                  </div>
+                  <div class="modal-wish-text">${escapeHtml(item.text)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+    }
+    updateWishesUI();
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = false;
+      requestAnimationFrame(() => el.classList.add("is-open"));
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("is-open");
+      window.setTimeout(() => {
+        if (!el.classList.contains("is-open")) el.hidden = true;
+      }, 250);
+    }
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+    });
+
+    document.querySelectorAll(".wedding-modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeModal(overlay.id);
+      });
+    });
+
+    if (openAllWishesBtn) {
+      openAllWishesBtn.addEventListener("click", () => {
+        updateWishesUI();
+        openModal("all-blessings-modal");
+      });
+    }
+    if (rsvpSendWishBtn) {
+      rsvpSendWishBtn.addEventListener("click", () => openModal("blessing-modal"));
+    }
+    if (modalAddWishBtn) {
+      modalAddWishBtn.addEventListener("click", () => {
+        closeModal("all-blessings-modal");
+        openModal("blessing-modal");
+      });
+    }
+
+    document.querySelectorAll(".quick-wish-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const textInput = document.getElementById("blessing-content");
+        if (textInput) textInput.value = chip.textContent;
+      });
+    });
+
+    function addBlessing(name, text) {
+      const newBlessing = { name, text, isUser: true };
+      allBlessings.unshift(newBlessing);
+      storedBlessings.unshift(newBlessing);
+      try {
+        localStorage.setItem("wedding_blessings", JSON.stringify(storedBlessings));
+      } catch (_) {}
+      blessingQueue.unshift(newBlessing);
+      maintainBlessingStream();
+      updateWishesUI();
+    }
+
+    const blessingForm = document.getElementById("blessing-form");
+    if (blessingForm) {
+      blessingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById("blessing-name");
+        const textInput = document.getElementById("blessing-content");
+        const name = (nameInput?.value || "").trim() || "Khách mời";
+        const text = (textInput?.value || "").trim();
+        if (!text) return;
+        addBlessing(name, text);
+        closeModal("blessing-modal");
+        if (nameInput) nameInput.value = "";
+        if (textInput) textInput.value = "";
+      });
+    }
+
+    // RSVP choice buttons & Google Sheet submission
     document.querySelectorAll(".guest").forEach((guestEl) => {
       const buttons = guestEl.querySelectorAll(".choice__opt");
       const dietField = guestEl.querySelector(".guest-diet-field");
@@ -1064,15 +1545,94 @@
     });
 
     const rsvpForm = document.getElementById("rsvp-form");
-    const rsvpToast = document.getElementById("rsvp-toast");
-    if (rsvpForm && rsvpToast) {
-      rsvpForm.addEventListener("submit", (e) => {
+    const rsvpNameInput = document.getElementById("rsvp-name");
+    const rsvpSubmitBtn = document.getElementById("rsvp-submit-btn");
+    const rsvpSuccessPanel = document.getElementById("rsvp-success-panel");
+    const rsvpSuccessName = document.getElementById("rsvp-success-name");
+    const rsvpResubmitBtn = document.getElementById("rsvp-resubmit-btn");
+
+    // Pre-fill guest name from URL ?to=...
+    try {
+      const toParam = new URLSearchParams(window.location.search).get("to");
+      if (toParam && rsvpNameInput && !rsvpNameInput.value) {
+        rsvpNameInput.value = toParam.trim();
+      }
+    } catch (_) {}
+
+    if (rsvpForm) {
+      rsvpForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        rsvpToast.hidden = false;
-        window.setTimeout(() => {
-          rsvpToast.hidden = true;
-        }, 4500);
+        const guestName = (rsvpNameInput?.value || "").trim();
+        if (!guestName) {
+          rsvpNameInput?.focus();
+          return;
+        }
+
+        const sideBtn = rsvpForm.querySelector('.guest[data-guest-id="side"] .choice__opt.is-active');
+        const side = sideBtn?.getAttribute("data-choice") === "bride" ? "Nhà Gái" : "Nhà Trai";
+
+        const attendBtn = rsvpForm.querySelector('.guest[data-guest-id="attend"] .choice__opt.is-active');
+        const attendance = attendBtn?.getAttribute("data-choice") === "no" ? "no" : "yes";
+
+        const countInput = document.getElementById("rsvp-count");
+        const attendeeCount = attendance === "yes" ? (countInput?.value || "1") : "0";
+
+        const msgInput = document.getElementById("rsvp-message");
+        const message = (msgInput?.value || "").trim();
+
+        const submissionData = {
+          name: guestName,
+          side,
+          attendance,
+          attendeeCount,
+          message,
+          submittedAt: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
+        };
+
+        if (rsvpSubmitBtn) {
+          rsvpSubmitBtn.disabled = true;
+          rsvpSubmitBtn.textContent = "Đang gửi xác nhận…";
+        }
+
+        if (RSVP_GOOGLE_SHEET_URL.startsWith("https://script.google.com")) {
+          try {
+            await fetch(RSVP_GOOGLE_SHEET_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(submissionData),
+            });
+          } catch (_) {}
+        }
+
+        try {
+          const stored = JSON.parse(localStorage.getItem("wedding_rsvp_submissions") || "[]");
+          stored.push(submissionData);
+          localStorage.setItem("wedding_rsvp_submissions", JSON.stringify(stored));
+        } catch (_) {}
+
+        if (message) {
+          addBlessing(guestName, message);
+        }
+
+        if (rsvpSubmitBtn) {
+          rsvpSubmitBtn.disabled = false;
+          rsvpSubmitBtn.textContent = "Gửi xác nhận";
+        }
+
+        if (rsvpSuccessPanel) {
+          rsvpForm.hidden = true;
+          if (rsvpSuccessName) rsvpSuccessName.textContent = guestName;
+          rsvpSuccessPanel.hidden = false;
+        }
       });
+
+      if (rsvpResubmitBtn) {
+        rsvpResubmitBtn.addEventListener("click", () => {
+          if (rsvpSuccessPanel) rsvpSuccessPanel.hidden = true;
+          rsvpForm.hidden = false;
+        });
+      }
     }
 
     // FAQ accordion
