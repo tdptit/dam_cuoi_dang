@@ -571,7 +571,7 @@
       if (!musicToggleBtn) return;
       musicToggleBtn.classList.toggle("is-playing", playing);
       musicToggleBtn.setAttribute("aria-pressed", String(playing));
-      musicToggleBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+      musicToggleBtn.setAttribute("aria-label", playing ? "Tạm dừng nhạc" : "Phát nhạc");
     }
 
     if (audioEl) {
@@ -1021,7 +1021,7 @@
       ibanToggle.addEventListener("click", () => {
         const open = ibanPanel.classList.toggle("is-open");
         ibanToggle.setAttribute("aria-expanded", String(open));
-        ibanToggle.textContent = open ? "Hide IBAN" : "Show IBAN";
+        ibanToggle.textContent = open ? "Ẩn số tài khoản (IBAN)" : "Hiện số tài khoản (IBAN)";
       });
     }
 
@@ -1030,10 +1030,10 @@
         const val = ibanValue.textContent.trim();
         const done = () => {
           ibanCopy.classList.add("is-copied");
-          ibanCopy.textContent = "Copied!";
+          ibanCopy.textContent = "Đã sao chép!";
           window.setTimeout(() => {
             ibanCopy.classList.remove("is-copied");
-            ibanCopy.textContent = "Copy";
+            ibanCopy.textContent = "Sao chép";
           }, 1600);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
