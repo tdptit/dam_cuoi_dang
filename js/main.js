@@ -7,10 +7,10 @@
 
   const CONFIG = {
     couple: {
-      nameA: "Phùng Bắc",
-      nameB: "Thu Hà",
-      monogram: "BH",
-      weddingDate: "2026-11-27T15:00:00+07:00",
+      nameA: "Hàm Hoàn",
+      nameB: "Minh Đăng",
+      monogram: "HĐ",
+      weddingDate: "2026-12-27T15:00:00+07:00",
     },
     cartiglioInk: "#a06b74",
   };
@@ -1074,7 +1074,7 @@
       { name: "Tuấn", text: "Chúc cô dâu chú rể luôn đồng hành! 💞" },
       { name: "Lan", text: "Sớm sinh quý tử nha! 👶" },
       { name: "Mai", text: "Trăm năm tình viên mãn, đầu bạc răng long! 💍" },
-      { name: "Phương", text: "Chúc mừng hạnh phúc Bắc & Hà nha! 🎉" },
+      { name: "Phương", text: "Chúc mừng hạnh phúc Hoàn & Đăng nha! 🎉" },
       { name: "Hoàng", text: "Chúc hai bạn luôn đong đầy yêu thương! 🥂" },
     ];
 
