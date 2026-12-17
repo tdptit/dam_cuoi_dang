@@ -391,8 +391,8 @@ html[data-auto-scrolling="true"] .invito {
   padding-left: 0 !important;
 }
 
-/* Light ivory/gold text for #travel section over dark background */
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel {
+/* Light ivory/gold text for dark-background sections (#travel, #dress, #rsvp) */
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) {
   color: var(--c-ivory-100, #f7f2e8) !important;
   --t-ink: var(--c-ivory-100, #f7f2e8);
   --t-ink-soft: var(--c-ivory-200, #efe7d7);
@@ -400,22 +400,58 @@ html[data-auto-scrolling="true"] .invito {
   --t-line: rgba(247, 242, 232, 0.28);
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel :is(.detail__v, .sindex__title, .venue__name, .venue__time) {
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail__v, .sindex__title, .venue__name, .venue__time, .dress__title, .rsvp__greeting, .wishes-box__title) {
   color: var(--c-ivory-50, #fcf9f3) !important;
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel :is(.detail__k, .venue__tag, .tnote__k, .sindex__num, .venue__btn) {
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail__k, .venue__tag, .tnote__k, .sindex__num, .venue__btn, .eyebrow--accent) {
   color: var(--c-gold-300, #ddc9a4) !important;
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel :is(.detail__s, .venue__meta, .venue__addr, .tnote__v) {
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail__s, .venue__meta, .venue__addr, .tnote__v, .dress__note, .rsvp__deadline) {
   color: var(--c-ivory-200, #efe7d7) !important;
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel :is(.detail, .tnote, .sindex__rule) {
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail, .tnote, .sindex__rule, .wishes-box) {
   border-color: rgba(247, 242, 232, 0.28) !important;
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel .sindex__rule {
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) .sindex__rule {
   background: rgba(247, 242, 232, 0.28) !important;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .btn--ghost {
+  color: var(--c-ivory-50, #fcf9f3) !important;
+  border-color: rgba(247, 242, 232, 0.45) !important;
+}
+
+/* Keep light cards inside #rsvp high-contrast with dark ink */
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp :is(.rsvp__card, .rsvp-wish-card) {
+  background: rgba(252, 249, 243, 0.95) !important;
+  color: #2e3122 !important;
+  --t-ink: #2e3122;
+  --t-ink-soft: #4a4e37;
+  --t-line: rgba(46, 49, 34, 0.22);
+  border-radius: 8px;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .rsvp__card {
+  padding: 1.5rem 1.25rem;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .rsvp__card :is(.field__label, .input, .textarea, .select, .choice__opt, .rsvp-success__title, .rsvp-success__desc) {
+  color: #2e3122 !important;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .rsvp__card .choice__opt[aria-pressed="true"] {
+  color: #fcf9f3 !important;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .rsvp__card .btn--ghost {
+  color: #2e3122 !important;
+  border-color: rgba(46, 49, 34, 0.3) !important;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp .rsvp-wish-card :is(.wish-name, .wish-text) {
+  color: #2e3122 !important;
 }
