@@ -2852,10 +2852,20 @@ html[data-auto-scrolling="true"] .invito {
     background-repeat: repeat !important;
   }
 
-  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel#travel#travel#travel.section::before,
-  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress#dress#dress#dress.section::before,
+  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #top#top#top#top.hero {
+    background-color: #f5f0e6 !important;
+  }
+
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #rsvp#rsvp#rsvp#rsvp.section::before,
-  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #wishes#wishes#wishes#wishes.section::before,
+  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #wishes#wishes#wishes#wishes.section::before {
+    background-color: #f5f0e6 !important;
+    background-blend-mode: normal !important;
+    background-image: url("../assets/invite/rs-grana-cartoncino-ivory.svg") !important;
+    background-size: 420px 420px !important;
+    background-repeat: repeat !important;
+  }
+
+  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress#dress#dress#dress.section::before,
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root .foot.foot.foot.foot::before {
     background-blend-mode: normal !important;
     background-image: url("../assets/invite/rs-grana-cartoncino-olive.svg") !important;
