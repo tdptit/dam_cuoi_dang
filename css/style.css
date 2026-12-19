@@ -2847,11 +2847,9 @@ html[data-auto-scrolling="true"] .invito {
 @media (max-width: 640px) {
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown#countdown#countdown#countdown.section::before {
     background-blend-mode: normal !important;
-    background-image:
-      linear-gradient(rgba(252, 249, 243, 0.94), rgba(252, 249, 243, 0.94)),
-      url("../assets/invite/rs-grana-cartoncino.webp") !important;
-    background-size: 100% 100%, 420px 420px !important;
-    background-repeat: no-repeat, repeat !important;
+    background-image: url("../assets/invite/rs-grana-cartoncino-ivory.svg") !important;
+    background-size: 420px 420px !important;
+    background-repeat: repeat !important;
   }
 
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #travel#travel#travel#travel.section::before,
@@ -2860,11 +2858,9 @@ html[data-auto-scrolling="true"] .invito {
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #wishes#wishes#wishes#wishes.section::before,
   #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root .foot.foot.foot.foot::before {
     background-blend-mode: normal !important;
-    background-image:
-      linear-gradient(rgba(87, 92, 65, 0.94), rgba(87, 92, 65, 0.94)),
-      url("../assets/invite/rs-grana-cartoncino.webp") !important;
-    background-size: 100% 100%, 420px 420px !important;
-    background-repeat: no-repeat, repeat !important;
+    background-image: url("../assets/invite/rs-grana-cartoncino-olive.svg") !important;
+    background-size: 420px 420px !important;
+    background-repeat: repeat !important;
   }
 }
 
