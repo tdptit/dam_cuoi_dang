@@ -419,8 +419,11 @@ html[data-auto-scrolling="true"] .invito {
   color: #2e3122 !important;
 }
 
-.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress .sindex__title {
+#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress#dress#dress#dress .sindex__title {
   color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  font-size: 22px !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
 }
 
 .yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail__k, .venue__tag, .tnote__k, .sindex__num, .eyebrow--accent) {
@@ -1430,7 +1433,11 @@ html[data-auto-scrolling="true"] .invito {
     --love-offset: 170px;
     width: min(calc(100% + 52px), 980px);
     margin-inline: -26px;
-    height: 320px;
+    height: 360px;
+  }
+
+  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress#dress#dress#dress.section {
+    padding-bottom: calc(27vw + 60px) !important;
   }
 
   #dress .love-slide {
