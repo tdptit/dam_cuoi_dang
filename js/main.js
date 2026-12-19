@@ -1048,11 +1048,11 @@
     });
 
     // ----------------------------------------------------------------------
-    // 6.1. WISHES, FLOATING STREAM & RSVP (with Google Sheets + localStorage)
+    // 6.1. WISHES, FLOATING STREAM & RSVP (Google Sheets)
     // ----------------------------------------------------------------------
     const RSVP_GOOGLE_SHEET_URL =
       window.RSVP_GOOGLE_SHEET_URL ||
-      "https://script.google.com/macros/s/AKfycbwunwSQ03mvhVPXTgdp9nEe_iIF2JABwci7wLGu-FIcqvij9y7FPZz6CeSU3r7ZXk6MUg/exec";
+      "https://script.google.com/macros/s/AKfycbxzr0OZi5nAi9oYLoVguVixONca9wBS7Z2MuyR51cQt-5rDloYpeR9Pcf_o8Sv-VEN08Q/exec";
 
     function escapeHtml(str) {
       return String(str)
@@ -1063,27 +1063,9 @@
         .replace(/'/g, "&#39;");
     }
 
-    const defaultBlessings = [
-      { name: "Linh", text: "Chúc hai bạn trăm năm hạnh phúc! ✨" },
-      { name: "Hà", text: "Mãi yêu nhau, mãi ngọt ngào! 💖" },
-      { name: "Huy", text: "Tổ ấm ấm áp, cuộc sống luôn vui vẻ! 🥰" },
-      { name: "Chanh", text: "Đám cưới đẹp quá, chúc hai bạn thật hạnh phúc! 💐" },
-      { name: "Chinh", text: "Nụ cười của hai bạn đẹp lắm! 🌷" },
-      { name: "Tuấn", text: "Chúc cô dâu chú rể luôn đồng hành! 💞" },
-      { name: "Lan", text: "Sớm sinh quý tử nha! 👶" },
-      { name: "Mai", text: "Trăm năm tình viên mãn, đầu bạc răng long! 💍" },
-      { name: "Phương", text: "Chúc mừng hạnh phúc Hoàn & Đăng nha! 🎉" },
-      { name: "Hoàng", text: "Chúc hai bạn luôn đong đầy yêu thương! 🥂" },
-    ];
-
-    let storedBlessings = [];
-    try {
-      const raw = localStorage.getItem("wedding_blessings");
-      if (raw) storedBlessings = JSON.parse(raw);
-    } catch (_) {}
-
-    const allBlessings = [...storedBlessings, ...defaultBlessings];
+    let allBlessings = [];
     let blessingQueue = [...allBlessings].reverse();
+    let blessingStreamShouldStart = false;
 
     // Floating Auto-Scrolling Wishes Stream
     const streamRoot = document.getElementById("blessing-stream");
@@ -1240,7 +1222,10 @@
       lastFrameTime = 0;
     });
 
-    window.addEventListener("invito:cover-open", startBlessingStream);
+    window.addEventListener("invito:cover-open", () => {
+      blessingStreamShouldStart = true;
+      startBlessingStream();
+    });
 
     // ----------------------------------------------------------------------
     // 6.2. AUTO-SCROLL PAGE EFFECT (tự động trôi nội dung sau khi mở thiệp)
@@ -1404,6 +1389,36 @@
     const openAllWishesBtn = document.getElementById("open-all-wishes-btn");
     const rsvpSendWishBtn = document.getElementById("rsvp-send-wish-btn");
     const modalAddWishBtn = document.getElementById("modal-add-wish-btn");
+    const wishesDataStatusEl = document.getElementById("wishes-data-status");
+
+    function setStatus(element, message, isError = false) {
+      if (!element) return;
+      element.textContent = message;
+      element.hidden = !message;
+      element.classList.toggle("is-error", isError);
+    }
+
+    let toastElement = null;
+    let toastTimeoutId = 0;
+    function showToast(message, isError = false) {
+      if (!toastElement) {
+        toastElement = document.createElement("div");
+        toastElement.className = "wedding-toast";
+        toastElement.setAttribute("role", "status");
+        document.body.appendChild(toastElement);
+      }
+
+      toastElement.textContent = message;
+      toastElement.setAttribute("aria-live", isError ? "assertive" : "polite");
+      toastElement.classList.toggle("is-error", isError);
+      toastElement.classList.remove("is-visible");
+      window.requestAnimationFrame(() => toastElement.classList.add("is-visible"));
+      window.clearTimeout(toastTimeoutId);
+      toastTimeoutId = window.setTimeout(
+        () => toastElement.classList.remove("is-visible"),
+        3200
+      );
+    }
 
     const avatarGradients = [
       "linear-gradient(135deg, #4a4e37, #2e3122)",
@@ -1475,6 +1490,70 @@
       }
     }
     updateWishesUI();
+
+    function updateSharedBlessings(remoteBlessings) {
+      allBlessings = remoteBlessings
+        .map((item) => ({
+          name: String(item.name || item.Name || "Khách mời").trim() || "Khách mời",
+          text: String(item.text || item.message || item.Message || "").trim(),
+          isUser: true,
+        }))
+        .filter((item) => item.text);
+      blessingQueue = [...allBlessings].reverse();
+      updateWishesUI();
+      maintainBlessingStream();
+      if (blessingStreamShouldStart) startBlessingStream();
+    }
+
+    async function loadSharedBlessings() {
+      try {
+        if (!RSVP_GOOGLE_SHEET_URL.startsWith("https://script.google.com")) {
+          throw new Error("Chưa cấu hình URL Google Apps Script.");
+        }
+        const response = await fetch(
+          `${RSVP_GOOGLE_SHEET_URL}?type=wish&t=${Date.now()}`,
+          { method: "GET", cache: "no-store" }
+        );
+        if (!response.ok) {
+          throw new Error(`Google Apps Script trả về lỗi HTTP ${response.status}.`);
+        }
+
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (_) {
+          throw new Error("Phản hồi không phải JSON. Kiểm tra quyền triển khai Apps Script là Anyone.");
+        }
+        if (payload?.ok === false) {
+          throw new Error(payload.error || "Google Apps Script không trả dữ liệu lời chúc.");
+        }
+        const remoteBlessings = Array.isArray(payload)
+          ? payload
+          : payload?.blessings || payload?.data;
+        if (!Array.isArray(remoteBlessings)) {
+          throw new Error("Phản hồi Apps Script thiếu danh sách blessings.");
+        }
+
+        updateSharedBlessings(remoteBlessings);
+        setStatus(
+          wishesDataStatusEl,
+          allBlessings.length ? "" : "Chưa có lời chúc nào trong Google Sheet."
+        );
+        return true;
+      } catch (error) {
+        console.error("Could not load wedding wishes from Google Sheets.", error);
+        setStatus(
+          wishesDataStatusEl,
+          `Không tải được lời chúc từ Google Sheet: ${error.message}`,
+          true
+        );
+        return false;
+      }
+    }
+
+    setStatus(wishesDataStatusEl, "Đang tải lời chúc...");
+    loadSharedBlessings();
+    window.setInterval(loadSharedBlessings, 30000);
 
     function openModal(id) {
       const el = document.getElementById(id);
@@ -1549,16 +1628,25 @@
       });
     });
 
-    function addBlessing(name, text) {
-      const newBlessing = { name, text, isUser: true };
-      allBlessings.unshift(newBlessing);
-      storedBlessings.unshift(newBlessing);
-      try {
-        localStorage.setItem("wedding_blessings", JSON.stringify(storedBlessings));
-      } catch (_) {}
-      blessingQueue.unshift(newBlessing);
-      maintainBlessingStream();
-      updateWishesUI();
+    async function addBlessing(name, text) {
+      if (!RSVP_GOOGLE_SHEET_URL.startsWith("https://script.google.com")) {
+        throw new Error("Chưa cấu hình URL Google Apps Script.");
+      }
+
+      await fetch(RSVP_GOOGLE_SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          type: "wish",
+          name,
+          text,
+          submittedAt: new Date().toLocaleString("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+          }),
+        }),
+      });
+      loadSharedBlessings();
     }
 
     const blessingForm = document.getElementById("blessing-form");
@@ -1570,28 +1658,28 @@
         const name = (nameInput?.value || "").trim() || "Khách mời";
         const text = (textInput?.value || "").trim();
         if (!text) return;
-        addBlessing(name, text);
+
         closeModal("blessing-modal");
+        showToast("Đã gửi lời chúc thành công! Cảm ơn bạn 💌");
         if (nameInput) nameInput.value = "";
         if (textInput) textInput.value = "";
+
+        addBlessing(name, text).catch((error) => {
+          console.error("Could not save wedding wish to Google Sheets.", error);
+        });
       });
     }
 
     // RSVP choice buttons & Google Sheet submission
     document.querySelectorAll(".guest").forEach((guestEl) => {
       const buttons = guestEl.querySelectorAll(".choice__opt");
-      const dietField = guestEl.querySelector(".guest-diet-field");
       buttons.forEach((btn) => {
         btn.addEventListener("click", () => {
-          const val = btn.getAttribute("data-choice");
           buttons.forEach((b) => {
             const active = b === btn;
             b.classList.toggle("is-active", active);
             b.setAttribute("aria-pressed", String(active));
           });
-          if (dietField) {
-            dietField.hidden = val === "no";
-          }
         });
       });
     });
@@ -1626,14 +1714,11 @@
         const attendBtn = rsvpForm.querySelector('.guest[data-guest-id="attend"] .choice__opt.is-active');
         const attendance = attendBtn?.getAttribute("data-choice") === "no" ? "no" : "yes";
 
-        const countInput = document.getElementById("rsvp-count");
-        const attendeeCount = attendance === "yes" ? (countInput?.value || "1") : "0";
-
         const submissionData = {
+          type: "rsvp",
           name: guestName,
           side,
           attendance,
-          attendeeCount,
           message: "",
           submittedAt: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
         };
@@ -1643,22 +1728,25 @@
           rsvpSubmitBtn.textContent = "Đang gửi xác nhận…";
         }
 
-        if (RSVP_GOOGLE_SHEET_URL.startsWith("https://script.google.com")) {
-          try {
-            await fetch(RSVP_GOOGLE_SHEET_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify(submissionData),
-            });
-          } catch (_) {}
-        }
-
         try {
-          const stored = JSON.parse(localStorage.getItem("wedding_rsvp_submissions") || "[]");
-          stored.push(submissionData);
-          localStorage.setItem("wedding_rsvp_submissions", JSON.stringify(stored));
-        } catch (_) {}
+          if (!RSVP_GOOGLE_SHEET_URL.startsWith("https://script.google.com")) {
+            throw new Error("Google Apps Script URL is not configured.");
+          }
+          await fetch(RSVP_GOOGLE_SHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(submissionData),
+          });
+        } catch (error) {
+          console.error("Could not save RSVP to Google Sheets.", error);
+          if (rsvpSubmitBtn) {
+            rsvpSubmitBtn.disabled = false;
+            rsvpSubmitBtn.textContent = "Gửi xác nhận";
+          }
+          showToast("Có lỗi xảy ra, vui lòng thử lại.", true);
+          return;
+        }
 
         if (rsvpSubmitBtn) {
           rsvpSubmitBtn.disabled = false;

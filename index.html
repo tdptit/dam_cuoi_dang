@@ -290,16 +290,6 @@
                   </button>
                 </div>
               </div>
-              <div class="field guest-diet-field">
-                <label class="field__label" for="rsvp-count">Số lượng người tham dự</label>
-                <select class="input" id="rsvp-count">
-                  <option value="1">1 người</option>
-                  <option value="2">2 người</option>
-                  <option value="3">3 người</option>
-                  <option value="4">4 người</option>
-                  <option value="5+">Gia đình (5+ người)</option>
-                </select>
-              </div>
             </div>
 
             <button type="submit" class="btn" id="rsvp-submit-btn">Gửi xác nhận</button>
@@ -350,9 +340,10 @@
             <p class="wishes-box__subtitle">Gửi trao yêu thương đến Hàm Hoàn &amp; Minh Đăng</p>
           </div>
           <div class="wishes-list" id="rsvp-wishes-list"></div>
+          <p class="wishes-status" id="wishes-data-status" role="status" aria-live="polite" hidden></p>
           <div class="wishes-box__actions">
             <button type="button" class="btn btn--ghost" id="open-all-wishes-btn">
-              Xem tất cả <span id="all-wishes-count-badge">(10)</span>
+              Xem tất cả <span id="all-wishes-count-badge">(0)</span>
             </button>
             <button type="button" class="btn" id="rsvp-send-wish-btn">
               Gửi lời chúc ✍️

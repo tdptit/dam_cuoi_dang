@@ -2765,6 +2765,55 @@ html[data-auto-scrolling="true"] .invito {
   text-align: center;
 }
 
+.wishes-status {
+  margin: 0.65rem 0;
+  color: #4a4e37;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.wishes-status.is-error {
+  color: #9b2c2c;
+}
+
+.wedding-toast {
+  position: fixed;
+  z-index: 10000;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 13px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: #fffefa;
+  background: #2e3122;
+  box-shadow: 0 8px 28px rgba(20, 20, 16, 0.28);
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.wedding-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.wedding-toast.is-error {
+  background: #9b2c2c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wedding-toast {
+    transition: none;
+  }
+}
+
 #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown#countdown#countdown#countdown.count.section {
   --rs-bw: min(100% - 24px, 600px);
   --tr-carta: var(--c-ivory-50);
