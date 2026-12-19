@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Parisienne&family=Pinyon+Script&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/style.css?v=20261219-53" />
+  <link rel="stylesheet" href="css/style.css?v=20261219-76" />
 </head>
 <body>
   <div
@@ -46,37 +46,6 @@
       --c-ink-500: #6e7358;
     "
   >
-    <!-- Top Navigation -->
-    <nav class="nav" id="nav">
-      <a class="nav__brand" href="#top" aria-label="Minh Đăng &amp; Hàm Hoàn">
-        <span class="seal" aria-hidden="true">
-          <span class="seal__mark" style="--mono-ch: 2.8;">H&amp;Đ</span>
-        </span>
-      </a>
-      <div class="nav__menu" id="nav-menu">
-        <div class="nav__links">
-          <a href="#countdown"><span>Đếm ngược</span></a>
-          <a href="#travel"><span>Địa điểm &amp; Lịch trình</span></a>
-          <a href="#dress"><span>OUR LOVE</span></a>
-          <a href="#rsvp"><span>Xác nhận</span></a>
-          <a href="#wishes"><span>Lời chúc</span></a>
-          <a href="#gift"><span>Quà cưới</span></a>
-        </div>
-      </div>
-      <button
-        type="button"
-        class="nav__toggle"
-        id="nav-toggle"
-        aria-label="Mở menu"
-        aria-expanded="false"
-        aria-controls="nav-menu"
-      >
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-      </button>
-    </nav>
-
     <!-- 1. HERO (Roseraie Die-Cut Botanical Card on Ivory Silk) -->
     <header class="hero" id="top" data-screen-label="Hero">
       <div class="hero__grain" aria-hidden="true"></div>
@@ -108,9 +77,11 @@
 
     <!-- 2. COUNTDOWN -->
     <section class="count section" id="countdown" data-screen-label="Countdown">
-      <div class="wrap">
-        <p class="eyebrow eyebrow--inv u-center" data-reveal>Đếm ngược</p>
-        <h2 class="count__title" data-reveal>Hành trình mãi mãi bắt đầu sau</h2>
+      <div class="wrap count__content">
+        <h2 class="count__heading" data-reveal>
+          <span>WE WILL BECOME</span>
+          <span>HUSBAND AND WIFE IN</span>
+        </h2>
         <div class="count__clock" id="count-clock" data-reveal data-cifre="3" aria-live="polite" aria-label="Đếm ngược">
           <div class="count__unit">
             <span class="count__num u-tnum" id="cd-days">000</span>
@@ -132,22 +103,27 @@
             <span class="count__label">Giây</span>
           </div>
         </div>
+
+        <div class="count__couple" aria-label="Cô dâu và chú rể">
+          <figure class="count__portrait count__portrait--bride" data-reveal>
+            <img src="assets/anh_cuoi/CCC07413.jpg" alt="Hàm Hoàn và Minh Đăng trong ảnh cưới" loading="lazy" />
+            <figcaption>
+              <span>Cô dâu</span>
+              <strong>Hàm Hoàn</strong>
+            </figcaption>
+          </figure>
+          <figure class="count__portrait count__portrait--groom" data-reveal>
+            <img src="assets/anh_cuoi/CCC08608.jpg" alt="Hàm Hoàn và Minh Đăng trong trang phục cưới truyền thống" loading="lazy" />
+            <figcaption>
+              <span>Chú rể</span>
+              <strong>Minh Đăng</strong>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <!-- 3. OUR STORY -->
-    <section class="storia section" id="storia" data-screen-label="Our story">
-      <div class="wrap">
-        <figure class="storia__figure" data-reveal data-forma="verticale" style="--storia-ar: 0.67;">
-          <img class="storia__photo" src="assets/anh_cuoi/CCC08313.jpg" alt="Hàm Hoàn &amp; Minh Đăng" loading="lazy" />
-          <figcaption class="storia__text">
-            Cùng nhau nắm tay đi qua năm tháng, cùng nhau vun đắp tổ ấm hạnh phúc. Cùng nhau trưởng thành, cùng nhau về chung một nhà.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 4. TRAVEL & VENUES -->
+    <!-- 3. TRAVEL & VENUES -->
     <section class="section" id="travel" data-screen-label="Địa điểm &amp; Lịch trình">
       <div class="wrap">
         <p class="ceremony-invitation">
@@ -170,9 +146,15 @@
         <div class="ceremony-grid">
           <article class="ceremony-card" data-reveal>
             <div class="ceremony-card__event">
-              <h3 class="ceremony-card__title">Lễ Vu Quy · Nhà Gái</h3>
+              <h3 class="ceremony-card__title">Tiệc cưới Nhà Gái</h3>
+              <time class="ceremony-card__time" datetime="2026-12-27T15:00">Được tổ chức vào lúc 15:00 - Chủ Nhật</time>
               <time class="ceremony-card__date" datetime="2026-12-27">27.12.2026</time>
               <p class="ceremony-card__lunar">Tức ngày 19 tháng 11 năm Bính Ngọ</p>
+              <div class="ceremony-card__divider" aria-hidden="true"></div>
+              <h3 class="ceremony-card__title">Lễ Vu Quy</h3>
+              <time class="ceremony-card__time" datetime="2026-12-28">Được tổ chức vào Thứ Hai</time>
+              <time class="ceremony-card__date" datetime="2026-12-28">28.12.2026</time>
+              <p class="ceremony-card__lunar">Tức ngày 20 tháng 11 năm Bính Ngọ</p>
             </div>
             <div class="ceremony-card__divider" aria-hidden="true"></div>
             <div class="ceremony-card__location">
@@ -184,8 +166,13 @@
 
           <article class="ceremony-card" data-reveal>
             <div class="ceremony-card__event">
-              <h3 class="ceremony-card__title">Lễ Thành Hôn · Nhà Trai</h3>
-              <p class="ceremony-card__time">09:00 · Thứ Hai</p>
+              <h3 class="ceremony-card__title">Tiệc cưới Nhà Trai</h3>
+              <time class="ceremony-card__time" datetime="2026-12-27T15:00">Được tổ chức vào lúc 15:00 - Chủ Nhật</time>
+              <time class="ceremony-card__date" datetime="2026-12-27">27.12.2026</time>
+              <p class="ceremony-card__lunar">Tức ngày 19 tháng 11 năm Bính Ngọ</p>
+              <div class="ceremony-card__divider" aria-hidden="true"></div>
+              <h3 class="ceremony-card__title">Lễ Thành Hôn</h3>
+              <time class="ceremony-card__time" datetime="2026-12-28T09:00">Được tổ chức vào lúc 09:00 - Thứ Hai</time>
               <time class="ceremony-card__date" datetime="2026-12-28">28.12.2026</time>
               <p class="ceremony-card__lunar">Tức ngày 20 tháng 11 năm Bính Ngọ</p>
             </div>
@@ -381,14 +368,40 @@
       </div>
     </footer>
 
-    <!-- Mobile Quick Bottom Nav -->
-    <nav class="bottomnav" id="bottomnav" aria-label="Điều hướng nhanh">
+    <!-- Floating quick-action menu -->
+    <nav class="bottomnav" id="bottomnav" aria-label="Menu nhanh">
       <div class="bottomnav__inner">
-        <a href="#top" class="is-active" aria-current="page"><span>Đầu trang</span></a>
-        <a href="#travel"><span>Địa điểm</span></a>
-        <a href="#dress"><span>OUR LOVE</span></a>
-        <a href="#rsvp"><span>Xác nhận</span></a>
-        <a href="#wishes"><span>Lời chúc</span></a>
+        <button class="quick-menu__icon is-on" id="quick-blessing-toggle" type="button" aria-label="Tắt hiển thị lời chúc" aria-pressed="true" title="Tắt hiển thị lời chúc">
+          <svg class="quick-menu__blessing-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"></path>
+            <path d="M8 12h.01M12 12h.01M16 12h.01"></path>
+          </svg>
+          <svg class="quick-menu__blessing-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"></path>
+            <path d="M8 12h.01M12 12h.01M16 12h.01"></path>
+            <path d="m3 3 18 18"></path>
+          </svg>
+        </button>
+        <a class="quick-menu__rsvp" href="#rsvp" aria-label="Xác nhận tham dự">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5h16v14H4z"></path>
+            <path d="m4 7 8 6 8-6"></path>
+          </svg>
+          <span>RSVP</span>
+        </a>
+        <button class="quick-menu__wish" id="quick-wish-btn" type="button">
+          <span>Gửi lời chúc...</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.2-4A7.5 7.5 0 1 1 20 11.5Z"></path>
+            <path d="M8 11h8M8 14h5"></path>
+          </svg>
+        </button>
+        <button class="quick-menu__icon quick-menu__gift" id="quick-gift-btn" type="button" aria-label="Mở hộp mừng cưới" title="Hộp mừng cưới">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15"></path>
+            <path d="M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5L12 6Zm0 0h4.5a2.5 2.5 0 1 0-2.5-2.5L12 6Z"></path>
+          </svg>
+        </button>
       </div>
     </nav>
 
@@ -484,14 +497,12 @@
         <div class="gift-modal__accounts">
           <article class="gift-modal__account">
             <h4>Chú Rể · Nguyễn Minh Đăng</h4>
-            <p class="gift-modal__bank">MB Bank</p>
             <img class="gift-modal__qr" src="assets/qr/qr_dang.jpg" alt="Mã QR mừng cưới chú rể Nguyễn Minh Đăng" />
             <p class="gift-modal__number">Số tài khoản: <strong>6946911032000</strong></p>
             <button type="button" class="iban__copy btn btn--ghost" data-account="6946911032000" aria-live="polite">Sao chép số tài khoản</button>
           </article>
           <article class="gift-modal__account">
             <h4>Cô Dâu · Lương Thị Hàm Hoàn</h4>
-            <p class="gift-modal__bank">Techcombank</p>
             <img class="gift-modal__qr" src="assets/qr/qr_hoan.jpg" alt="Mã QR mừng cưới cô dâu Lương Thị Hàm Hoàn" />
           </article>
         </div>
@@ -501,6 +512,6 @@
 
   <!-- Base64 Blob fallback so WebGL alpha-mask video also works over file:// -->
   <script src="js/avorio-video-blob.js"></script>
-  <script src="js/main.js?v=20261219-12"></script>
+  <script src="js/main.js?v=20261219-15"></script>
 </body>
 </html>

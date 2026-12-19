@@ -993,32 +993,11 @@
      6. INTERACTIVE NAV, GIFT IBAN & RSVP
      ------------------------------------------------------------------------ */
   function initPageInteractions() {
-    // Top nav scroll state & mobile toggle
-    const nav = document.getElementById("nav");
-    const navToggle = document.getElementById("nav-toggle");
-    const navMenu = document.getElementById("nav-menu");
-
-    if (nav) {
-      const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 10);
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-
-    if (navToggle && navMenu) {
-      navToggle.addEventListener("click", () => {
-        const open = navMenu.classList.toggle("is-open");
-        navToggle.setAttribute("aria-expanded", String(open));
-      });
-      navMenu.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => {
-          navMenu.classList.remove("is-open");
-          navToggle.setAttribute("aria-expanded", "false");
-        });
-      });
-    }
-
     // Gift modal & account copy
     const giftToggle = document.getElementById("iban-toggle-btn");
+    const quickGiftBtn = document.getElementById("quick-gift-btn");
+    const quickWishBtn = document.getElementById("quick-wish-btn");
+    const quickBlessingToggle = document.getElementById("quick-blessing-toggle");
     const ibanCopyBtns = document.querySelectorAll(".iban__copy");
 
     ibanCopyBtns.forEach((btn) => {
@@ -1095,6 +1074,7 @@
     let lastFrameTime = 0;
     let animationFrameId = null;
     let isTabHidden = false;
+    let blessingStreamEnabled = true;
 
     function createBlessingElement(name, text, isUser = false) {
       const div = document.createElement("div");
@@ -1188,7 +1168,7 @@
     }
 
     function startBlessingStream() {
-      if (!streamRoot || !track || !blessingContainer || !allBlessings.length) return;
+      if (!blessingStreamEnabled || !streamRoot || !track || !blessingContainer || !allBlessings.length) return;
       streamRoot.hidden = false;
       track.replaceChildren();
       visibleBlessings = [];
@@ -1197,6 +1177,35 @@
       if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
       maintainBlessingStream();
       animationFrameId = requestAnimationFrame(animateBlessings);
+    }
+
+    if (quickBlessingToggle && streamRoot) {
+      const updateBlessingToggle = () => {
+        quickBlessingToggle.classList.toggle("is-on", blessingStreamEnabled);
+        quickBlessingToggle.setAttribute("aria-pressed", String(blessingStreamEnabled));
+        quickBlessingToggle.setAttribute(
+          "aria-label",
+          blessingStreamEnabled ? "Tắt hiển thị lời chúc" : "Bật hiển thị lời chúc"
+        );
+        quickBlessingToggle.title = blessingStreamEnabled
+          ? "Tắt hiển thị lời chúc"
+          : "Bật hiển thị lời chúc";
+      };
+
+      quickBlessingToggle.addEventListener("click", () => {
+        blessingStreamEnabled = !blessingStreamEnabled;
+        if (blessingStreamEnabled) {
+          startBlessingStream();
+        } else {
+          streamRoot.hidden = true;
+          if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+          track?.replaceChildren();
+          visibleBlessings = [];
+        }
+        updateBlessingToggle();
+      });
+      updateBlessingToggle();
     }
 
     document.addEventListener("visibilitychange", () => {
@@ -1444,8 +1453,10 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.hidden = false;
-      if (id === "gift-modal" && giftToggle) {
-        giftToggle.setAttribute("aria-expanded", "true");
+      if (id === "gift-modal") {
+        [giftToggle, quickGiftBtn].forEach((button) => {
+          if (button) button.setAttribute("aria-expanded", "true");
+        });
       }
       requestAnimationFrame(() => el.classList.add("is-open"));
     }
@@ -1454,12 +1465,24 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.remove("is-open");
-      if (id === "gift-modal" && giftToggle) {
-        giftToggle.setAttribute("aria-expanded", "false");
+      if (id === "gift-modal") {
+        [giftToggle, quickGiftBtn].forEach((button) => {
+          if (button) button.setAttribute("aria-expanded", "false");
+        });
       }
       window.setTimeout(() => {
         if (!el.classList.contains("is-open")) el.hidden = true;
       }, 250);
+    }
+
+    if (quickGiftBtn) {
+      quickGiftBtn.setAttribute("aria-haspopup", "dialog");
+      quickGiftBtn.setAttribute("aria-expanded", "false");
+      quickGiftBtn.addEventListener("click", () => openModal("gift-modal"));
+    }
+
+    if (quickWishBtn) {
+      quickWishBtn.addEventListener("click", () => openModal("blessing-modal"));
     }
 
     if (giftToggle) {
@@ -1639,16 +1662,6 @@
       };
       updateBarraH();
       window.addEventListener("resize", updateBarraH);
-
-      const footerEl = document.querySelector(".invito .foot");
-      if (footerEl && typeof IntersectionObserver !== "undefined") {
-        new IntersectionObserver(
-          ([entry]) => {
-            bottomNav.classList.toggle("is-hidden", entry.isIntersecting);
-          },
-          { rootMargin: "0px 0px -10% 0px", threshold: 0 }
-        ).observe(footerEl);
-      }
     }
   }
 
