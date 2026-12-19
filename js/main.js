@@ -130,6 +130,33 @@
   updateSvh();
   window.addEventListener("resize", updateSvh);
 
+  function getGuestNameFromPath(pathname = window.location.pathname) {
+    const segments = pathname.split("/").filter(Boolean);
+    const slug = segments[segments.length - 1] || "";
+    if (!slug || /^(index|404)\.html$/i.test(slug)) return "";
+
+    let guestName;
+    try {
+      guestName = decodeURIComponent(slug);
+    } catch (error) {
+      console.warn("Could not decode guest name from URL path.", error);
+      return "";
+    }
+
+    return guestName.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function initGuestGreeting() {
+    const kicker = document.querySelector("#top .hero__kicker");
+    const guestNameEl = document.getElementById("hero-guest-name");
+    const guestName = getGuestNameFromPath();
+    if (!kicker || !guestNameEl || !guestName) return;
+
+    guestNameEl.textContent = guestName;
+    guestNameEl.hidden = false;
+    kicker.classList.add("hero__kicker--personalized");
+  }
+
   function unlockReveals() {
     if (revealUnlocked) return;
     revealUnlocked = true;
@@ -1799,6 +1826,7 @@
     startAutoPlay();
   }
 
+  initGuestGreeting();
   initCountdown();
   initPageInteractions();
   initLoveCarousel();
