@@ -2418,7 +2418,10 @@ html[data-auto-scrolling="true"] .invito {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 4.5rem 1rem 1rem;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
   background: rgba(20, 22, 17, 0.88);
   opacity: 0;
   pointer-events: none;
@@ -2437,7 +2440,8 @@ html[data-auto-scrolling="true"] .invito {
 .yZ_NXG_root .gift-qr-lightbox__image {
   width: auto;
   max-width: min(92vw, 680px);
-  max-height: 88vh;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
   object-fit: contain;
   border-radius: 8px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
@@ -2445,13 +2449,21 @@ html[data-auto-scrolling="true"] .invito {
 
 .yZ_NXG_root .gift-qr-lightbox__close {
   position: absolute;
-  top: 0.75rem;
-  right: 1rem;
+  z-index: 1;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
   width: 44px;
   height: 44px;
+  display: grid;
+  place-items: center;
   color: #fff;
-  font-size: 2rem;
+  font-size: 2.25rem;
   line-height: 1;
+  padding: 0 0 3px;
+  background: rgba(20, 22, 17, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
   cursor: pointer;
 }
 
