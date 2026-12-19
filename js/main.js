@@ -990,7 +990,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. INTERACTIVE NAV, GIFT IBAN, RSVP & FAQ
+     6. INTERACTIVE NAV, GIFT IBAN & RSVP
      ------------------------------------------------------------------------ */
   function initPageInteractions() {
     // Top nav scroll state & mobile toggle
@@ -1017,28 +1017,20 @@
       });
     }
 
-    // Gift IBAN / Bank reveal & copy
-    const ibanToggle = document.getElementById("iban-toggle-btn");
-    const ibanPanel = document.getElementById("gift-iban-panel");
+    // Gift modal & account copy
+    const giftToggle = document.getElementById("iban-toggle-btn");
     const ibanCopyBtns = document.querySelectorAll(".iban__copy");
-
-    if (ibanToggle && ibanPanel) {
-      ibanToggle.addEventListener("click", () => {
-        const open = ibanPanel.classList.toggle("is-open");
-        ibanToggle.setAttribute("aria-expanded", String(open));
-        ibanToggle.textContent = open ? "Ẩn thông tin mừng cưới" : "Hiện thông tin mừng cưới";
-      });
-    }
 
     ibanCopyBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const val = btn.getAttribute("data-account") || "";
+        const defaultLabel = btn.textContent.trim();
         const done = () => {
           btn.classList.add("is-copied");
           btn.textContent = "Đã sao chép!";
           window.setTimeout(() => {
             btn.classList.remove("is-copied");
-            btn.textContent = "Sao chép";
+            btn.textContent = defaultLabel;
           }, 1600);
         };
         if (navigator.clipboard && navigator.clipboard.writeText && val) {
@@ -1452,6 +1444,9 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.hidden = false;
+      if (id === "gift-modal" && giftToggle) {
+        giftToggle.setAttribute("aria-expanded", "true");
+      }
       requestAnimationFrame(() => el.classList.add("is-open"));
     }
 
@@ -1459,9 +1454,16 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.remove("is-open");
+      if (id === "gift-modal" && giftToggle) {
+        giftToggle.setAttribute("aria-expanded", "false");
+      }
       window.setTimeout(() => {
         if (!el.classList.contains("is-open")) el.hidden = true;
       }, 250);
+    }
+
+    if (giftToggle) {
+      giftToggle.addEventListener("click", () => openModal("gift-modal"));
     }
 
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -1577,15 +1579,12 @@
         const countInput = document.getElementById("rsvp-count");
         const attendeeCount = attendance === "yes" ? (countInput?.value || "1") : "0";
 
-        const msgInput = document.getElementById("rsvp-message");
-        const message = (msgInput?.value || "").trim();
-
         const submissionData = {
           name: guestName,
           side,
           attendance,
           attendeeCount,
-          message,
+          message: "",
           submittedAt: new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
         };
 
@@ -1611,10 +1610,6 @@
           localStorage.setItem("wedding_rsvp_submissions", JSON.stringify(stored));
         } catch (_) {}
 
-        if (message) {
-          addBlessing(guestName, message);
-        }
-
         if (rsvpSubmitBtn) {
           rsvpSubmitBtn.disabled = false;
           rsvpSubmitBtn.textContent = "Gửi xác nhận";
@@ -1634,27 +1629,6 @@
         });
       }
     }
-
-    // FAQ accordion
-    document.querySelectorAll(".faq").forEach((faqEl) => {
-      const btn = faqEl.querySelector(".faq__q");
-      const panel = faqEl.querySelector(".faq__a");
-      if (!btn || !panel) return;
-      btn.addEventListener("click", () => {
-        const willOpen = !faqEl.classList.contains("is-open");
-        document.querySelectorAll(".faq.is-open").forEach((other) => {
-          other.classList.remove("is-open");
-          other.querySelector(".faq__q")?.setAttribute("aria-expanded", "false");
-          const p = other.querySelector(".faq__a");
-          if (p) p.style.maxHeight = "";
-        });
-        if (willOpen) {
-          faqEl.classList.add("is-open");
-          btn.setAttribute("aria-expanded", "true");
-          panel.style.maxHeight = "999px";
-        }
-      });
-    });
 
     // Bottom quick navigation active highlight & footer hide
     const bottomNav = document.getElementById("bottomnav");
@@ -1678,7 +1652,142 @@
     }
   }
 
+  function initLoveCarousel() {
+    const carousel = document.getElementById("our-love-carousel");
+    if (!carousel) return;
+
+    const slides = Array.from(carousel.querySelectorAll(".love-slide"));
+    const dotsContainer = document.getElementById("love-carousel-dots");
+    if (!slides.length || !dotsContainer) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let currentIndex = 0;
+    let autoPlayTimer = 0;
+    let pointerStartX = 0;
+    let pointerMoved = false;
+    let pointerIsDown = false;
+    let suppressClick = false;
+
+    dotsContainer.replaceChildren();
+    const dots = slides.map((_, index) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "love-dot";
+      dot.setAttribute("aria-label", `Hiển thị ảnh cưới ${index + 1}`);
+      dot.addEventListener("click", () => goToSlide(index));
+      dotsContainer.appendChild(dot);
+      return dot;
+    });
+
+    function updateSlides() {
+      slides.forEach((slide, index) => {
+        slide.classList.remove("is-active", "is-prev", "is-next", "is-far-prev", "is-far-next");
+
+        let difference = (index - currentIndex + slides.length) % slides.length;
+        if (difference > slides.length / 2) difference -= slides.length;
+
+        if (difference === 0) {
+          slide.classList.add("is-active");
+          slide.setAttribute("aria-hidden", "false");
+          slide.setAttribute("aria-label", `Ảnh ${index + 1} trên ${slides.length}, đang hiển thị`);
+        } else {
+          slide.classList.add(difference === -1 ? "is-prev" : difference === 1 ? "is-next" : difference < 0 ? "is-far-prev" : "is-far-next");
+          slide.setAttribute("aria-hidden", "true");
+          slide.setAttribute("aria-label", `Ảnh ${index + 1} trên ${slides.length}`);
+        }
+
+        dots[index].classList.toggle("is-active", index === currentIndex);
+        dots[index].setAttribute("aria-current", String(index === currentIndex));
+      });
+    }
+
+    function stopAutoPlay() {
+      if (!autoPlayTimer) return;
+      window.clearInterval(autoPlayTimer);
+      autoPlayTimer = 0;
+    }
+
+    function startAutoPlay() {
+      stopAutoPlay();
+      if (reducedMotion || document.hidden || carousel.matches(":hover") || carousel.contains(document.activeElement)) return;
+      autoPlayTimer = window.setInterval(() => goToSlide(currentIndex + 1, false), 4500);
+    }
+
+    function goToSlide(index, restart = true) {
+      currentIndex = (index + slides.length) % slides.length;
+      updateSlides();
+      if (restart) startAutoPlay();
+    }
+
+    carousel.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goToSlide(currentIndex + 1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goToSlide(currentIndex - 1);
+      }
+    });
+
+    slides.forEach((slide) => {
+      slide.addEventListener("click", (event) => {
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          return;
+        }
+        if (slide.classList.contains("is-prev")) goToSlide(currentIndex - 1);
+        if (slide.classList.contains("is-next")) goToSlide(currentIndex + 1);
+      });
+    });
+
+    carousel.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("button")) return;
+      pointerIsDown = true;
+      pointerMoved = false;
+      pointerStartX = event.clientX;
+      stopAutoPlay();
+      carousel.setPointerCapture(event.pointerId);
+    });
+
+    carousel.addEventListener("pointermove", (event) => {
+      if (pointerIsDown && Math.abs(event.clientX - pointerStartX) > 8) pointerMoved = true;
+    });
+
+    carousel.addEventListener("pointerup", (event) => {
+      if (!pointerIsDown) return;
+      pointerIsDown = false;
+      const distance = event.clientX - pointerStartX;
+      if (Math.abs(distance) > 35) {
+        suppressClick = true;
+        goToSlide(currentIndex + (distance < 0 ? 1 : -1));
+      } else {
+        startAutoPlay();
+      }
+      if (pointerMoved) window.setTimeout(() => { suppressClick = false; }, 0);
+    });
+
+    carousel.addEventListener("pointercancel", () => {
+      pointerIsDown = false;
+      startAutoPlay();
+    });
+    carousel.addEventListener("mouseenter", stopAutoPlay);
+    carousel.addEventListener("mouseleave", startAutoPlay);
+    carousel.addEventListener("focusin", stopAutoPlay);
+    carousel.addEventListener("focusout", (event) => {
+      if (!carousel.contains(event.relatedTarget)) startAutoPlay();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopAutoPlay();
+      else startAutoPlay();
+    });
+
+    updateSlides();
+    startAutoPlay();
+  }
+
   initCountdown();
   initPageInteractions();
+  initLoveCarousel();
   initEnvelopeIntro();
 })();
