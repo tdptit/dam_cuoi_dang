@@ -2822,9 +2822,12 @@ html[data-auto-scrolling="true"] .invito {
   inset: 0;
   opacity: 1 !important;
   background-color: var(--tr-carta, var(--c-ivory-50)) !important;
-  background-blend-mode: overlay !important;
-  background-image: url("../assets/invite/rs-grana-cartoncino.webp") !important;
-  background-size: 420px 420px !important;
+  background-blend-mode: normal !important;
+  background-image:
+    linear-gradient(rgba(252, 249, 243, 0.94), rgba(252, 249, 243, 0.94)),
+    url("../assets/invite/rs-grana-cartoncino.webp") !important;
+  background-size: 100% 100%, 420px 420px !important;
+  background-repeat: no-repeat, repeat !important;
   -webkit-mask-image:
     url("../assets/invite/rs-scheda-sagoma-mezzo.webp"),
     url("../assets/invite/rs-scheda-fuori-alto.webp"),
