@@ -498,16 +498,26 @@
         <div class="gift-modal__accounts">
           <article class="gift-modal__account">
             <h4>Chú Rể · Nguyễn Minh Đăng</h4>
-            <img class="gift-modal__qr" src="assets/qr/qr_dang.jpg" alt="Mã QR mừng cưới chú rể Nguyễn Minh Đăng" />
+            <button type="button" class="gift-modal__qr-trigger" aria-label="Phóng to mã QR mừng cưới chú rể Nguyễn Minh Đăng">
+              <img class="gift-modal__qr" src="assets/qr/qr_dang.jpg" alt="Mã QR mừng cưới chú rể Nguyễn Minh Đăng" />
+            </button>
             <p class="gift-modal__number">Số tài khoản: <strong>6946911032000</strong></p>
             <button type="button" class="iban__copy btn btn--ghost" data-account="6946911032000" aria-live="polite">Sao chép số tài khoản</button>
           </article>
           <article class="gift-modal__account">
             <h4>Cô Dâu · Lương Thị Hàm Hoàn</h4>
-            <img class="gift-modal__qr" src="assets/qr/qr_hoan.jpg" alt="Mã QR mừng cưới cô dâu Lương Thị Hàm Hoàn" />
+            <button type="button" class="gift-modal__qr-trigger" aria-label="Phóng to mã QR mừng cưới cô dâu Lương Thị Hàm Hoàn">
+              <img class="gift-modal__qr" src="assets/qr/qr_hoan.jpg" alt="Mã QR mừng cưới cô dâu Lương Thị Hàm Hoàn" />
+            </button>
+            <p class="gift-modal__number">Số tài khoản: <strong>9310022004</strong></p>
+            <button type="button" class="iban__copy btn btn--ghost" data-account="9310022004" aria-live="polite">Sao chép số tài khoản</button>
           </article>
         </div>
       </div>
+    </div>
+    <div class="gift-qr-lightbox" id="gift-qr-lightbox" role="dialog" aria-modal="true" aria-label="Mã QR phóng to" hidden>
+      <button type="button" class="gift-qr-lightbox__close" aria-label="Đóng">&times;</button>
+      <img class="gift-qr-lightbox__image" alt="" />
     </div>
   </div>
 

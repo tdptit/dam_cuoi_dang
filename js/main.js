@@ -1026,6 +1026,10 @@
     const quickWishBtn = document.getElementById("quick-wish-btn");
     const quickBlessingToggle = document.getElementById("quick-blessing-toggle");
     const ibanCopyBtns = document.querySelectorAll(".iban__copy");
+    const qrLightbox = document.getElementById("gift-qr-lightbox");
+    const qrLightboxImage = qrLightbox && qrLightbox.querySelector(".gift-qr-lightbox__image");
+    const qrLightboxClose = qrLightbox && qrLightbox.querySelector(".gift-qr-lightbox__close");
+    let activeQrTrigger = null;
 
     ibanCopyBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1039,13 +1043,74 @@
             btn.textContent = defaultLabel;
           }, 1600);
         };
-        if (navigator.clipboard && navigator.clipboard.writeText && val) {
-          navigator.clipboard.writeText(val).then(done, done);
-        } else {
+        const failed = () => {
+          btn.textContent = "Không thể sao chép";
+          window.setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 1600);
+        };
+        const fallbackCopy = () => {
+          const input = document.createElement("textarea");
+          input.value = val;
+          input.setAttribute("readonly", "");
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          return copied;
+        };
+        if (!val) {
+          failed();
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done, () => {
+            if (fallbackCopy()) done();
+            else failed();
+          });
+        } else if (fallbackCopy()) {
           done();
+        } else {
+          failed();
         }
       });
     });
+
+    function closeQrLightbox() {
+      if (!qrLightbox || qrLightbox.hidden) return;
+      qrLightbox.classList.remove("is-open");
+      window.setTimeout(() => {
+        if (qrLightbox.classList.contains("is-open")) return;
+        qrLightbox.hidden = true;
+        if (activeQrTrigger) activeQrTrigger.focus();
+        activeQrTrigger = null;
+      }, 200);
+    }
+
+    document.querySelectorAll(".gift-modal__qr-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        if (!qrLightbox || !qrLightboxImage) return;
+        activeQrTrigger = trigger;
+        const qr = trigger.querySelector("img");
+        if (!qr) return;
+        qrLightboxImage.src = qr.src;
+        qrLightboxImage.alt = qr.alt;
+        qrLightbox.hidden = false;
+        requestAnimationFrame(() => qrLightbox.classList.add("is-open"));
+        if (qrLightboxClose) qrLightboxClose.focus();
+      });
+    });
+
+    if (qrLightbox) {
+      qrLightbox.addEventListener("click", (event) => {
+        if (event.target === qrLightbox || event.target === qrLightboxClose) {
+          closeQrLightbox();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !qrLightbox.hidden) closeQrLightbox();
+      });
+    }
 
     // ----------------------------------------------------------------------
     // 6.1. WISHES, FLOATING STREAM & RSVP (Google Sheets)
