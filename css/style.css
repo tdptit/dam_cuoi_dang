@@ -419,6 +419,10 @@ html[data-auto-scrolling="true"] .invito {
   color: #2e3122 !important;
 }
 
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #dress .sindex__title {
+  color: #fff !important;
+}
+
 .yZ_NXG_root.yZ_NXG_root.yZ_NXG_root :is(#travel, #dress, #rsvp) :is(.detail__k, .venue__tag, .tnote__k, .sindex__num, .eyebrow--accent) {
   color: #575c41 !important;
 }
@@ -2259,7 +2263,18 @@ html[data-auto-scrolling="true"] .invito {
 }
 
 .yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #gift.section {
-  padding-block: clamp(2.5rem, 6vh, 5rem) !important;
+  --rs-bw: min(100% - 24px, 600px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--rs-bw) * 0.32) !important;
+  padding-bottom: calc(var(--rs-bw) * 0.38) !important;
+  padding-inline: clamp(2rem, 8vw, 4rem) !important;
+}
+
+.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #gift.section > .wrap {
+  width: 100%;
+  padding-inline: 0 !important;
 }
 
 .yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #gift .gift__grid {
@@ -2267,21 +2282,17 @@ html[data-auto-scrolling="true"] .invito {
   justify-items: center;
   gap: 0.75rem;
   width: 100%;
-  max-width: 620px;
+  max-width: 450px;
   margin: 0 auto;
-  padding: 1.4rem 1.5rem;
+  padding: 0;
   box-sizing: border-box;
-  color: #1d2118 !important;
-  background: #fcf9f3 !important;
-  border: 1px solid rgba(87, 92, 65, 0.32);
-  border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(46, 49, 34, 0.1);
+  color: #fcf9f3 !important;
   text-align: center;
 }
 
 .yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #gift .gift__title {
   margin: 0;
-  color: #1d2118 !important;
+  color: #fcf9f3 !important;
   font-size: 22px;
   font-weight: 700;
   opacity: 1 !important;
@@ -2291,11 +2302,8 @@ html[data-auto-scrolling="true"] .invito {
   display: block !important;
   max-width: 56ch;
   margin: 0 !important;
-  padding: 0.75rem 0.9rem;
-  color: #20251a !important;
-  background: #f1efdf !important;
-  border: 1px solid rgba(87, 92, 65, 0.2);
-  border-radius: 8px;
+  padding: 0;
+  color: #efe7d7 !important;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.55;
@@ -2618,90 +2626,7 @@ html[data-auto-scrolling="true"] .invito {
 
 }
 
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown.count.section {
-  position: relative;
-  display: grid;
-  min-height: clamp(390px, 62vh, 590px);
-  padding-block: clamp(2.5rem, 7vh, 5rem) !important;
-  overflow: hidden;
-  isolation: isolate;
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .count__content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: min(100%, 760px);
-  padding: 0;
-  color: #fffef7 !important;
-  text-align: center;
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .eyebrow {
-  position: static !important;
-  top: auto !important;
-  margin: 0 0 1.75rem !important;
-  color: #f0dfc2 !important;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  line-height: 1.4;
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .count__clock {
-  position: relative;
-  top: 0 !important;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.35rem, 2vw, 0.8rem);
-  width: 100%;
-  max-width: 580px;
-  margin: 0 auto;
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .count__unit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-width: 0;
-  padding: clamp(0.7rem, 2vw, 1rem) 0.35rem;
-  color: #30382a !important;
-  background: rgba(252, 249, 243, 0.94);
-  border: 1px solid rgba(252, 249, 243, 0.75);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(14, 20, 15, 0.12);
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .count__num {
-  color: #30382a !important;
-  font-size: clamp(23px, 5vw, 36px);
-  font-weight: 700;
-  line-height: 1;
-}
-
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .count__label {
-  color: #575c41 !important;
-  font-size: clamp(10px, 2vw, 12px);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-@media (max-width: 520px) {
-  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown.count.section {
-    min-height: 420px;
-  }
-
-  #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown .eyebrow {
-    margin-bottom: 1.4rem !important;
-  }
-}
+/* Old #countdown overrides removed; handled by Roseraie card rules below */
 
 #invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #storia .storia__figure[data-forma="verticale"] {
   --wb: min(54vw, 260px);
@@ -2820,7 +2745,7 @@ html[data-auto-scrolling="true"] .invito {
   text-align: center;
 }
 
-#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown.count.section {
+#invito-root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root.yZ_NXG_root #countdown#countdown#countdown#countdown.count.section {
   --rs-bw: min(100% - 24px, 600px);
   --tr-carta: var(--c-ivory-50);
   position: relative;
@@ -2828,7 +2753,10 @@ html[data-auto-scrolling="true"] .invito {
   width: var(--rs-bw) !important;
   min-height: 0;
   margin: calc(16px * var(--hero-scale, 1)) auto !important;
-  padding: calc(var(--rs-bw) * 0.43) 0 calc(var(--rs-bw) * 0.45) !important;
+  padding: 0 !important;
+  padding-top: calc(var(--rs-bw) * 0.5) !important;
+  padding-bottom: calc(var(--rs-bw) * 0.42) !important;
+  padding-block: calc(var(--rs-bw) * 0.5) calc(var(--rs-bw) * 0.42) !important;
   background: transparent !important;
   background-color: transparent !important;
   border-radius: 0;
